@@ -1,5 +1,11 @@
 Create a bot that gets the following and updates every 60 sec.
-Identify 20 stocks  with the following criteria: showing a bullish technical setup (approaching resistance on high relative volume), MCap > 5B, <0.4 Put2Call next 3 expirations. Provide the current price, RVol(week), RVol(day), industry, total assets, and total debt to calculate an Asset-to-Debt ratio, float, Put2Call ratio with Expirations dates. Prioritize 'clean' balance sheets with an Asset-to-Debt ratio above 5:1, but include high-conviction 'value' plays with high relative volume (over 1.5x) even if debt is higher. List specific support and resistance levels for entry and exit planning." Suggest 3 phase exit.
+
+Identify 20 stocks  with the following criteria: 
+showing a bullish technical setup (approaching resistance on high relative volume),
+ MCap > 5B, <0.4 Put2Call next 3 expirations. 
+ Provide the current price, RVol(week), RVol(day), industry, total assets, 
+ and total debt to calculate an Asset-to-Debt ratio, float, Put2Call 
+ ratio with Expirations dates. Prioritize 'clean' balance sheets with an Asset-to-Debt ratio above 5:1, but include high-conviction 'value' plays with high relative volume (over 1.5x) even if debt is higher. List specific support and resistance levels for entry and exit planning." Suggest 3 phase exit.
 Put all pick criteria and run criteria in a config file.
 show stocks that were bought by insiders in last 2 days, number of stocks, date of purchase in a different color
 Create a dashboard HTML to check the list

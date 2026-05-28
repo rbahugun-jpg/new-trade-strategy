@@ -1,0 +1,9 @@
+# Ignore local configuration
+config.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment files
+.env
