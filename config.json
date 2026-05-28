@@ -1,0 +1,47 @@
+{
+  "screening": {
+    "universe": "all",
+    "custom_universe": ["SQ"],
+    "max_stocks": 20,
+    "refresh_interval_seconds": 60
+  },
+  "criteria": {
+    "min_market_cap": 50000000,
+    "max_put_call_ratio": 0.8,
+    "min_rvol_day": 1.2,
+    "min_rvol_value_play": 1.5,
+    "max_pct_to_resistance": 0.05,
+    "min_adr_clean": 5.0,
+    "bullish_momentum_days": 1,
+    "min_price": 5.0
+  },
+  "exit_phases": {
+    "phase1_sell_pct": 0.34,
+    "phase1_label": "Lock partial gain at 1st resistance",
+    "phase2_sell_pct": 0.33,
+    "phase2_label": "Ride momentum to 2nd resistance",
+    "phase3_sell_pct": 0.33,
+    "phase3_label": "Trail final position with stop",
+    "trailing_stop_pct": 0.05
+  },
+  "technical": {
+    "history_days": 60,
+    "support_resistance_window": 5,
+    "resistance_consolidation_pct": 0.005,
+    "rvol_avg_days": 20
+  },
+  "insider": {
+    "lookback_days": 2,
+    "check_enabled": true
+  },
+  "alpaca": {
+    "api_key": "PKDC2OJFB6RWIEZDNMU3E5PIP2",
+    "secret_key": "98QLXCQZQBQnRnGbUcyhMZJss1oADCkzMQJaSBEntsTS",
+    "feed": "iex"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "max_workers": 15
+  }
+}

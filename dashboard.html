@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bullish Breakout Screener</title>
+<style>
+:root {
+  --bg:       #0d1117;
+  --bg2:      #161b22;
+  --bg3:      #21262d;
+  --border:   #30363d;
+  --text:     #c9d1d9;
+  --muted:    #8b949e;
+  --green:    #3fb950;
+  --green2:   #56d364;
+  --red:      #f85149;
+  --yellow:   #d29922;
+  --gold:     #e3b341;
+  --gold2:    #f5c842;
+  --blue:     #58a6ff;
+  --purple:   #bc8cff;
+  --orange:   #f0883e;
+  --ins-bg:   rgba(227,179,65,0.08);
+  --ins-bdr:  #e3b341;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────────────── */
+.hdr {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.hdr-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.hdr-sub {
+  color: var(--muted);
+  font-size: 11px;
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+}
+
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.status-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+.dot.live   { animation: pulse 2s infinite; }
+.dot.spin   { background: var(--yellow); animation: spin 1s linear infinite; border-radius: 0; width:8px; height:8px; border:2px solid var(--yellow); border-top-color:transparent; border-radius:50%; }
+.dot.error  { background: var(--red); }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+@keyframes spin  { to{transform:rotate(360deg)} }
+
+.countdown {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue);
+  min-width: 44px;
+  text-align: right;
+}
+
+.refresh-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all .2s;
+}
+.refresh-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ─── SUMMARY CARDS ──────────────────────────────────────────────────── */
+.summary {
+  display: flex;
+  gap: 10px;
+  padding: 10px 20px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 18px;
+  text-align: center;
+  min-width: 110px;
+}
+.card-val  { font-size: 22px; font-weight: 700; font-family: 'Courier New', monospace; }
+.card-lbl  { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 2px; }
+
+/* ─── LEGEND ─────────────────────────────────────────────────────────── */
+.legend {
+  display: flex;
+  gap: 20px;
+  padding: 6px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--muted);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot  { width:8px; height:8px; border-radius:2px; }
+
+/* ─── TABLE ──────────────────────────────────────────────────────────── */
+.tbl-wrap {
+  overflow-x: auto;
+  padding: 14px 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1500px;
+}
+
+thead th {
+  background: var(--bg3);
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  padding: 8px 10px;
+  text-align: left;
+  position: sticky;
+  top: 50px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+}
+
+thead th:hover { color: var(--text); }
+
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+  font-size: 11.5px;
+  vertical-align: top;
+}
+
+tbody tr:hover td { background: rgba(255,255,255,.03); }
+
+/* Insider row */
+tbody tr.ins td         { background: var(--ins-bg); }
+tbody tr.ins td:first-child { border-left: 3px solid var(--ins-bdr); }
+tbody tr.ins:hover td   { background: rgba(227,179,65,.14); }
+
+/* ─── COLORS ─────────────────────────────────────────────────────────── */
+.c-blue   { color: var(--blue); }
+.c-green  { color: var(--green); }
+.c-green2 { color: var(--green2); }
+.c-red    { color: var(--red); }
+.c-yellow { color: var(--yellow); }
+.c-gold   { color: var(--gold); }
+.c-orange { color: var(--orange); }
+.c-muted  { color: var(--muted); }
+.c-purple { color: var(--purple); }
+
+/* ─── BADGES ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  font-family: 'Segoe UI', sans-serif;
+}
+.b-clean  { background: rgba(63,185,80,.15);  color:var(--green);  border:1px solid rgba(63,185,80,.4); }
+.b-value  { background: rgba(240,136,62,.15); color:var(--orange); border:1px solid rgba(240,136,62,.4); }
+.b-ins    { background: rgba(227,179,65,.2);  color:var(--gold);   border:1px solid rgba(227,179,65,.5); }
+.b-ins-only { background: rgba(227,179,65,.35); color:var(--gold2); border:1px solid var(--gold); font-size:9px; }
+
+/* ─── LEVELS ─────────────────────────────────────────────────────────── */
+.lvl-res { color: var(--red);   font-size: 11px; display: block; }
+.lvl-sup { color: var(--green); font-size: 11px; display: block; }
+
+/* ─── SCORE BAR ──────────────────────────────────────────────────────── */
+.score-row { display:flex; align-items:center; gap:6px; }
+.score-num { font-size:11px; width:28px; text-align:right; }
+.score-track { width:52px; height:3px; background:var(--bg3); border-radius:2px; }
+.score-fill  { height:100%; border-radius:2px; background: linear-gradient(90deg, var(--blue), var(--green)); }
+
+/* ─── EXIT BUTTON ────────────────────────────────────────────────────── */
+.exit-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 10px;
+  cursor: pointer;
+  font-family: 'Segoe UI', sans-serif;
+  transition: all .2s;
+}
+.exit-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ─── MODAL ──────────────────────────────────────────────────────────── */
+.overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.on { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  max-width: 480px;
+  width: 92%;
+}
+
+.modal-hdr {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.modal-price { font-size: 12px; color: var(--muted); margin-top:3px; }
+
+.close-x {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+.close-x:hover { color: var(--text); }
+
+.phase-card {
+  border-radius: 7px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ph1 { background:rgba(63,185,80,.1);  border:1px solid rgba(63,185,80,.3); }
+.ph2 { background:rgba(88,166,255,.1); border:1px solid rgba(88,166,255,.3); }
+.ph3 { background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.3); }
+
+.phase-num {
+  width:26px; height:26px;
+  border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:12px;
+  flex-shrink: 0;
+}
+.ph1 .phase-num { background:var(--green);  color:#000; }
+.ph2 .phase-num { background:var(--blue);   color:#000; }
+.ph3 .phase-num { background:var(--purple); color:#000; }
+
+.phase-tgt  { font-size:20px; font-weight:700; font-family:'Courier New',monospace; }
+.phase-gain { font-size:12px; margin-left:6px; color:var(--green); }
+.phase-lbl  { font-size:11px; color:var(--muted); margin-top:3px; font-family:'Segoe UI',sans-serif; }
+.phase-pct  { font-size:10px; color:var(--muted); margin-top:2px; font-family:'Segoe UI',sans-serif; }
+
+/* ─── LOADING / EMPTY ────────────────────────────────────────────────── */
+.loading-box {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--muted);
+}
+.spinner {
+  width:42px; height:42px;
+  border:3px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius:50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+.loading-box h3 { color: var(--text); margin-bottom: 8px; }
+
+/* ─── ERROR BANNER ───────────────────────────────────────────────────── */
+.error-banner {
+  display: none;
+  background: rgba(248,81,73,.1);
+  border: 1px solid rgba(248,81,73,.4);
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 12px 20px;
+  color: var(--red);
+  font-size: 12px;
+}
+.error-banner.on { display: block; }
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:#484f58; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-title">&#9679; BREAKOUT SCREENER</div>
+  <div class="hdr-sub">Bullish Setup · MCap&gt;5B · P/C&lt;0.4 · RVol High · Approaching Resistance</div>
+  <div class="hdr-right">
+    <div class="status-chip">
+      <div class="dot live" id="statusDot"></div>
+      <span id="statusTxt">Connecting…</span>
+    </div>
+    <div class="countdown" id="cd">—</div>
+    <button class="refresh-btn" onclick="forceRefresh()">&#8635; Refresh</button>
+  </div>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="summary">
+  <div class="card">
+    <div class="card-val c-blue"  id="sTotal">—</div>
+    <div class="card-lbl">Total Picks</div>
+  </div>
+  <div class="card">
+    <div class="card-val c-green" id="sClean">—</div>
+    <div class="card-lbl">Clean Balance (&gt;5:1)</div>
+  </div>
+  <div class="card">
+    <div class="card-val c-orange" id="sValue">—</div>
+    <div class="card-lbl">Value Plays</div>
+  </div>
+  <div class="card">
+    <div class="card-val c-gold" id="sIns">—</div>
+    <div class="card-lbl">★ Insider Activity</div>
+  </div>
+  <div class="card" style="margin-left:auto;">
+    <div class="card-val c-muted" id="sTime" style="font-size:13px;">—</div>
+    <div class="card-lbl">Last Screened</div>
+  </div>
+  <div class="card">
+    <div class="card-val c-muted" id="sElapsed" style="font-size:13px;">—</div>
+    <div class="card-lbl">Run #</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span style="color:var(--text);font-weight:600;">LEGEND:</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--gold);"></span>★ Row = Insider buying last 2 days</span>
+  <span class="legend-item"><span class="badge b-clean">CLEAN</span> ADR ≥ 5:1</span>
+  <span class="legend-item"><span class="badge b-value">VALUE</span> High RVol offset for debt</span>
+  <span class="legend-item"><span class="badge b-ins-only">★ INSIDER ONLY</span> OR condition — insider buy, technical criteria waived</span>
+  <span class="legend-item"><span style="color:var(--green)">Green RVol</span> ≥ 2×</span>
+  <span class="legend-item"><span style="color:var(--yellow)">Yellow RVol</span> 1.5–2×</span>
+  <span class="legend-item"><span style="color:var(--red)">Red lvl</span> = Resistance</span>
+  <span class="legend-item"><span style="color:var(--green)">Green lvl</span> = Support</span>
+</div>
+
+<!-- ERROR BANNER -->
+<div class="error-banner" id="errBanner"></div>
+
+<!-- TABLE -->
+<div class="tbl-wrap" id="tblWrap">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <h3>Running Initial Screen…</h3>
+    <p>Scanning S&amp;P 500 for bullish breakout setups.<br>This may take 2–5 minutes on first run.</p>
+  </div>
+</div>
+
+<!-- EXIT MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="mTitle">Exit Plan</div>
+        <div class="modal-price" id="mPrice"></div>
+      </div>
+      <button class="close-x" onclick="closeModal()">×</button>
+    </div>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const INTERVAL = 60; // seconds
+let _cd = INTERVAL;
+let _timer = null;
+let _data = null;
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function fmt2(n) { return n != null ? Number(n).toFixed(2) : null; }
+
+function fmtMoney(n) {
+  if (n == null) return null;
+  if (n >= 1e12) return (n/1e12).toFixed(1)+'T';
+  if (n >= 1e9)  return (n/1e9).toFixed(1)+'B';
+  if (n >= 1e6)  return (n/1e6).toFixed(0)+'M';
+  return String(n);
+}
+
+function na(val, content) {
+  return val != null ? content : '<span class="c-muted">N/A</span>';
+}
+
+function rvolClass(v) {
+  if (v >= 2.0) return 'c-green2';
+  if (v >= 1.5) return 'c-yellow';
+  return 'c-muted';
+}
+
+function pcClass(v) {
+  if (v <= 0.20) return 'c-green';
+  if (v <= 0.35) return 'c-yellow';
+  return 'c-red';
+}
+
+function adrClass(v) {
+  if (v == null) return 'c-muted';
+  if (v >= 10)  return 'c-green';
+  if (v >= 5)   return 'c-yellow';
+  return 'c-red';
+}
+
+// ── Exit modal ─────────────────────────────────────────────────────────────
+function showExit(ticker, price, exits) {
+  document.getElementById('mTitle').textContent = ticker + ' — 3-Phase Exit Plan';
+  document.getElementById('mPrice').textContent = 'Entry: $' + price.toFixed(2);
+  const phCls = ['ph1','ph2','ph3'];
+  let html = '';
+  exits.forEach((ex, i) => {
+    const gain = ((ex.target - price) / price * 100).toFixed(1);
+    const gainSign = gain >= 0 ? '+' : '';
+    html += `
+      <div class="phase-card ${phCls[i]}">
+        <div class="phase-num">${ex.phase}</div>
+        <div>
+          <div>
+            <span class="phase-tgt">$${ex.target.toFixed(2)}</span>
+            <span class="phase-gain">${gainSign}${gain}%</span>
+          </div>
+          <div class="phase-lbl">${ex.label}</div>
+          <div class="phase-pct">Sell ${(ex.sell_pct*100).toFixed(0)}% of position</div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('mBody').innerHTML = html;
+  document.getElementById('overlay').classList.add('on');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('on');
+}
+
+// ── Render table ───────────────────────────────────────────────────────────
+function renderTable(stocks) {
+  if (!stocks || stocks.length === 0) {
+    document.getElementById('tblWrap').innerHTML =
+      '<div class="loading-box"><h3>No picks found</h3><p>Criteria may be too strict, or market is closed.</p></div>';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>#</th>
+    <th>Ticker</th>
+    <th>Price</th>
+    <th>MCap</th>
+    <th>Industry</th>
+    <th>RVol(D)</th>
+    <th>RVol(W)</th>
+    <th>Float</th>
+    <th>Assets</th>
+    <th>Debt</th>
+    <th>ADR</th>
+    <th>P/C Ratio</th>
+    <th>Expirations</th>
+    <th>Support</th>
+    <th>Resistance</th>
+    <th>%→Res</th>
+    <th>Score</th>
+    <th>Type</th>
+    <th>★ Insider</th>
+    <th>Exit</th>
+  </tr></thead><tbody>`;
+
+  stocks.forEach((s, i) => {
+    const ins = s.insider;
+    const hasIns = ins && ins.count > 0;
+    const rowCls = hasIns ? 'ins' : '';
+
+    // Ticker cell
+    const tickerHtml = `
+      <div>
+        <span class="c-blue" style="font-weight:700;font-size:13px">${s.ticker}</span>
+        ${hasIns ? ' <span class="c-gold" title="Insider Activity">★</span>' : ''}
+      </div>
+      <div style="font-size:9px;color:var(--muted);font-family:sans-serif;max-width:110px;overflow:hidden;text-overflow:ellipsis">${s.company||''}</div>`;
+
+    // RVol
+    const rDHtml = `<span class="${rvolClass(s.rvol_day)}">${s.rvol_day.toFixed(2)}×</span>`;
+    const rWHtml = `<span class="${rvolClass(s.rvol_week)}">${s.rvol_week.toFixed(2)}×</span>`;
+
+    // ADR
+    const adrHtml = s.adr != null
+      ? `<span class="${adrClass(s.adr)}">${s.adr.toFixed(1)}</span>`
+      : '<span class="c-muted">N/A</span>';
+
+    // P/C
+    const pcHtml = `<span class="${pcClass(s.put_call_ratio)}">${s.put_call_ratio.toFixed(3)}</span>`;
+
+    // Expirations
+    const expsHtml = s.expirations && s.expirations.length
+      ? s.expirations.slice(0,3).map(e => `<span style="display:block;font-size:10px;color:var(--muted)">${e}</span>`).join('')
+      : '<span class="c-muted">—</span>';
+
+    // Support / resistance
+    const supHtml = s.support_levels && s.support_levels.length
+      ? s.support_levels.slice(0,2).map(l => `<span class="lvl-sup">$${l.toFixed(2)}</span>`).join('')
+      : '<span class="c-muted">—</span>';
+
+    const resHtml = s.resistance_levels && s.resistance_levels.length
+      ? s.resistance_levels.slice(0,2).map(l => `<span class="lvl-res">$${l.toFixed(2)}</span>`).join('')
+      : '<span class="c-muted">—</span>';
+
+    // % to resistance
+    const pctCls = s.pct_to_resistance <= 1.5 ? 'c-gold' : s.pct_to_resistance <= 3 ? 'c-yellow' : 'c-muted';
+    const pctHtml = `<span class="${pctCls}">${s.pct_to_resistance.toFixed(2)}%</span>`;
+
+    // Score bar
+    const scoreW = Math.min(s.conviction_score, 100);
+    const scoreHtml = `<div class="score-row">
+      <span class="score-num c-muted">${s.conviction_score.toFixed(0)}</span>
+      <div class="score-track"><div class="score-fill" style="width:${scoreW}%"></div></div>
+    </div>`;
+
+    // Badge
+    const badgeHtml = s.insider_only
+      ? '<span class="badge b-ins-only">★ INSIDER ONLY</span>'
+      : s.is_clean_balance
+        ? '<span class="badge b-clean">CLEAN</span>'
+        : s.is_value_play
+          ? '<span class="badge b-value">VALUE</span>'
+          : '<span class="c-muted">—</span>';
+
+    // Insider cell (gold highlight)
+    let insHtml = '<span class="c-muted">—</span>';
+    if (hasIns) {
+      const confirmed = ins.is_confirmed_purchase ? 'Confirmed Buy' : 'Form 4 Filed';
+      const datesStr = (ins.dates || []).join(', ');
+      insHtml = `<span class="badge b-ins">★ ${ins.count} filing${ins.count>1?'s':''}</span>
+        <div style="font-size:9px;color:var(--gold);margin-top:3px;font-family:sans-serif">${confirmed}</div>
+        <div style="font-size:9px;color:var(--muted);font-family:sans-serif">${datesStr}</div>`;
+    }
+
+    // Assets / Debt
+    const assHtml = s.total_assets != null
+      ? `<span class="c-muted">${fmtMoney(s.total_assets)}</span>`
+      : '<span class="c-muted">N/A</span>';
+
+    const debtCls = s.total_debt != null && s.total_assets != null && s.total_debt > s.total_assets * 0.5
+      ? 'c-red' : 'c-muted';
+    const debtHtml = s.total_debt != null
+      ? `<span class="${debtCls}">${fmtMoney(s.total_debt)}</span>`
+      : '<span class="c-muted">N/A</span>';
+
+    // Float
+    const floatHtml = s.float_shares != null
+      ? `<span class="c-muted">${fmtMoney(s.float_shares)}</span>`
+      : '<span class="c-muted">N/A</span>';
+
+    // MCap
+    const mcapHtml = `<span class="c-muted">${fmtMoney(s.market_cap)}</span>`;
+
+    // Exit button
+    const exitHtml = s.exit_phases && s.exit_phases.length
+      ? `<button class="exit-btn" onclick='showExit("${s.ticker}",${s.price},${JSON.stringify(s.exit_phases)})'>View Plan</button>`
+      : '<span class="c-muted">—</span>';
+
+    html += `<tr class="${rowCls}">
+      <td class="c-muted" style="font-size:11px">${i+1}</td>
+      <td>${tickerHtml}</td>
+      <td><span class="c-blue">$${s.price.toFixed(2)}</span></td>
+      <td>${mcapHtml}</td>
+      <td style="font-family:sans-serif;font-size:11px;max-width:140px;overflow:hidden;text-overflow:ellipsis">${s.industry||'N/A'}</td>
+      <td>${rDHtml}</td>
+      <td>${rWHtml}</td>
+      <td>${floatHtml}</td>
+      <td>${assHtml}</td>
+      <td>${debtHtml}</td>
+      <td>${adrHtml}</td>
+      <td>${pcHtml}</td>
+      <td>${expsHtml}</td>
+      <td>${supHtml}</td>
+      <td>${resHtml}</td>
+      <td>${pctHtml}</td>
+      <td>${scoreHtml}</td>
+      <td>${badgeHtml}</td>
+      <td>${insHtml}</td>
+      <td>${exitHtml}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('tblWrap').innerHTML = html;
+}
+
+// ── Fetch + update ─────────────────────────────────────────────────────────
+function setStatus(state, text) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'dot ' + state;
+  document.getElementById('statusTxt').textContent = text;
+}
+
+async function fetchData() {
+  try {
+    setStatus('spin', 'Fetching…');
+    const r = await fetch('/api/stocks');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    _data = data;
+
+    // Error banner
+    const eb = document.getElementById('errBanner');
+    if (data.error) {
+      eb.textContent = 'Screener error: ' + data.error;
+      eb.classList.add('on');
+    } else {
+      eb.classList.remove('on');
+    }
+
+    // If still loading first run
+    if (data.run_count === 0) {
+      setStatus('spin', 'Screening…');
+      setTimeout(fetchData, 6000);
+      return;
+    }
+
+    // Summary
+    const stocks = data.stocks || [];
+    document.getElementById('sTotal').textContent = stocks.length;
+    document.getElementById('sClean').textContent = stocks.filter(s=>s.is_clean_balance).length;
+    document.getElementById('sValue').textContent = stocks.filter(s=>s.is_value_play).length;
+    document.getElementById('sIns').textContent   = stocks.filter(s=>s.insider&&s.insider.count).length;
+
+    if (data.last_run) {
+      document.getElementById('sTime').textContent = new Date(data.last_run).toLocaleTimeString();
+    }
+    document.getElementById('sElapsed').textContent = 'Run #' + (data.run_count||'—');
+
+    if (data.running) {
+      setStatus('spin', 'Updating…');
+    } else {
+      setStatus('live', `Live · ${stocks.length} picks`);
+    }
+
+    renderTable(stocks);
+    _cd = INTERVAL;
+
+  } catch (e) {
+    setStatus('error', 'Connection error');
+    console.error(e);
+  }
+}
+
+function forceRefresh() { fetchData(); }
+
+function tick() {
+  _cd = Math.max(0, _cd - 1);
+  const m = Math.floor(_cd / 60);
+  const s = _cd % 60;
+  document.getElementById('cd').textContent = m + ':' + String(s).padStart(2,'0');
+  if (_cd === 0) fetchData();
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+fetchData();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
