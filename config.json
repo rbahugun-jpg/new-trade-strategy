@@ -35,8 +35,8 @@
     "check_enabled": true
   },
   "alpaca": {
-    "api_key": "PKDC2OJFB6RWIEZDNMU3E5PIP2",
-    "secret_key": "98QLXCQZQBQnRnGbUcyhMZJss1oADCkzMQJaSBEntsTS",
+    "api_key": "",
+    "secret_key": "",
     "feed": "iex"
   },
   "server": {
